@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Interview</title>
+<style>
+:root{--bg:#1c1b20;--tile:#2a282f;--line:#3d3a44;--ink:#f3f0ea;--dim:#aca7b3;--amber:#f0b54a;--red:#e4574c;--ok:#7fc79a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;min-height:100vh}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 20px;cursor:pointer;background:var(--tile);color:var(--ink)}
+button:hover{filter:brightness(1.12)}button:disabled{opacity:.45;cursor:default;filter:none}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.primary{background:var(--amber);color:#231a06}.danger{background:var(--red);color:#fff}
+#call{height:100vh;min-height:560px;display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding:16px 20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+header b{font-size:17px}#progress{color:var(--dim)}
+#timer{font-variant-numeric:tabular-nums;font-weight:600;font-size:20px}#timer.low{color:var(--amber)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:0}
+.tile{position:relative;background:var(--tile);border-radius:16px;overflow:hidden;min-height:0;border:3px solid transparent;transition:border-color .2s}
+.tile.live{border-color:var(--amber)}
+.tile>canvas,.tile>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile>canvas{object-position:44% 50%}
+video{transform:scaleX(-1)}
+.name{position:absolute;left:12px;bottom:12px;background:#121115cc;padding:5px 12px;border-radius:8px;font-size:14px;display:flex;gap:10px;align-items:center}
+#meter{width:54px;height:6px;border-radius:3px;background:#ffffff30;overflow:hidden}#meter i{display:block;height:100%;width:0;background:var(--ok)}
+#noCam{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);padding:24px;text-align:center}
+#code{position:absolute;left:12px;right:12px;bottom:56px;margin:0;background:#121115f2;border:1px solid var(--line);border-radius:12px;padding:14px 18px;font:15px/1.55 "Cascadia Code",Consolas,monospace;overflow:auto;max-height:65%;white-space:pre}
+footer{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;flex-wrap:wrap}
+#status{flex:1 1 260px;color:var(--dim)}#status.warn{color:var(--amber)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+#typeBox{display:flex;gap:10px;flex:1 1 100%}#typeBox textarea{flex:1;height:76px;resize:none;font:inherit;background:var(--tile);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+
+/* start, waiting and report pages */
+#ready,#wait,#report{--paper:#f4f0f5;--card:#fff;--text:#2c1727;--soft:#6f5b6a;--wine:#5c1a3f;--rule:#ddd2dc;--mark:#ffd978;--good:#23694b;--fix:#a8371f;--show:"Bahnschrift","Segoe UI Variable Display","Segoe UI",sans-serif;background:var(--paper);color:var(--text);min-height:100vh}
+#ready h1,#wait h1,#report h1,#report h2,#report h3,#ready h2{font-family:var(--show);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+#ready button,#wait button,#report button{background:var(--wine);color:#fff;border-radius:8px}
+#ready button:focus-visible,#wait button:focus-visible,#report button:focus-visible{outline-color:#c98a12}
+#ready .go{font-size:18px;padding:15px 28px}
+.wrap{max-width:1120px;margin:auto;padding:0 32px}
+#ready .wrap{min-height:100vh;display:grid;grid-template-columns:1.25fr 1fr;gap:72px;align-items:center;padding-block:48px}
+#ready h1{font-size:52px}#ready .lead{font-size:19px;margin:16px 0 0;max-width:34em}
+#ready ul.rules{padding-left:20px;margin:22px 0 30px;max-width:36em}#ready .rules li{margin:7px 0}
+#ready small{display:block;color:var(--soft);margin-top:24px;max-width:44em}#error{color:var(--fix);font-weight:600}
+#past h2{font-size:22px;margin-bottom:14px}#past ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+#ready #past button{width:100%;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;text-align:left;background:none;color:inherit;border-radius:0;border-bottom:1px solid var(--rule);padding:14px 6px;font-weight:400}
+#ready #past button:hover{background:#e9e0ea;filter:none}#past b{font:600 22px var(--show)}#past span{color:var(--soft);display:block;font-size:14px}
+#wait{display:grid;place-items:center;padding:24px;text-align:center}#wait>div{max-width:520px}#wait h1{font-size:38px}#wait p{font-size:18px}
+#report .hero{background:var(--wine);color:#fbf3f8;padding:52px 0 0}
+#report .hero .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:64px;align-items:end}
+#report .hero>.wrap>div:first-child{padding-bottom:48px;align-self:center}
+#report h1{font-size:54px}#report .hero p{font-size:17px;line-height:1.6;margin:18px 0 26px;max-width:36em;color:#f0dbe7}
+#report .hero button{background:#fff;color:var(--wine)}#report .hero .quiet{background:#7a3159;color:#fff}
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0;padding:0;list-style:none}
+#report .bars button{width:100%;padding:0 0 14px;background:none;color:inherit;display:flex;flex-direction:column;border-radius:6px 6px 0 0}
+#report .bars button:hover{filter:none}#report .bars button:hover .bar{background:#fff}
+.bars .slot{height:230px;display:flex;flex-direction:column;justify-content:flex-end;width:100%;text-align:center}
+.bars .num{font:600 24px var(--show);margin-bottom:6px}
+.bars .bar{display:block;background:var(--mark);border-radius:5px 5px 0 0;min-height:3px;transform-origin:bottom;animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes rise{from{transform:scaleY(0)}}
+.bars .lab{border-top:2px solid #8d4a6d;padding-top:8px;font-size:12.5px;font-weight:400;line-height:1.25;min-height:42px;width:100%;color:#f0dbe7}
+#report .next{display:grid;grid-template-columns:1.6fr 1fr;gap:64px;padding-block:52px 56px}
+#report h2{font-size:28px;margin-bottom:18px}
+#report .next ol,#report .next ul{margin:0;padding:0;list-style:none}
+#report .next ol li{display:grid;grid-template-columns:34px 1fr;padding:14px 0;border-top:1px solid var(--rule)}#report .next ol li:first-child{border:0;padding-top:0}
+#report .next ol li>span{font:600 24px/1.2 var(--show);color:var(--wine)}#report .next ol b{display:block;font-size:17px}
+#report .next ul li,#report .wrong li{position:relative;padding:0 0 10px 28px}
+#report .next ul li::before,#report .wrong li::before{position:absolute;left:0;font-weight:700}
+#report .next ul li::before{content:"\2713";color:var(--good)}#report .wrong li::before{content:"\2717";color:var(--fix)}
+#report article{background:var(--card);border-radius:14px;margin:0 0 22px;scroll-margin-top:20px;overflow:hidden}
+#report article.hit{outline:3px solid var(--mark)}
+#report .q{display:grid;grid-template-columns:1fr auto;gap:32px;padding:26px 30px 22px}
+#report .q small{color:var(--soft);font-size:14px;display:block;margin-bottom:6px}#report .q h3{font-size:21px;line-height:1.35;max-width:38em;text-wrap:pretty}
+#report .mark{font:600 40px/1 var(--show);white-space:nowrap}#report .mark i{font-style:normal;font-size:17px;color:var(--soft)}
+.low{color:var(--fix)}.mid{color:#8a5a00}.high{color:var(--good)}
+#report pre{margin:0 30px 24px;background:var(--text);color:#f7edf4;padding:16px 20px;border-radius:8px;overflow:auto;font:14.5px/1.6 "Cascadia Code",Consolas,monospace}
+#report .pair{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule)}
+#report .pair>div{padding:24px 30px 28px}#report .pair .say{background:#fff6dc}
+#report h4{margin:0 0 8px;font-size:15px;color:var(--soft);font-weight:600}#report .say h4{color:#6b4a00}
+#report .pair p{margin:0 0 16px}#report .good{padding-left:28px;position:relative}#report .good::before{content:"\2713";position:absolute;left:0;font-weight:700;color:var(--good)}
+#report .wrong{margin:0;padding:0;list-style:none}
+#report .hook{font-weight:600}#report .hook span{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 2px}
+#report .pair p{font-size:17px;line-height:1.65;overflow-wrap:anywhere}
+#report .fixes{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule)}#report .fixes>div{padding:22px 30px 20px}#report .fixes>div:only-child{grid-column:1/-1}#report .fixes p{margin:0}
+#report .saved{color:var(--soft);font-size:14px;padding:8px 0 56px;margin:0;overflow-wrap:anywhere}
+@media (max-width:900px){#ready .wrap,#report .hero .wrap,#report .next,#report .pair,#report .fixes{grid-template-columns:minmax(0,1fr)}#ready .wrap{gap:40px;align-content:center}#report .hero .wrap{gap:0}#report .hero>.wrap>div:first-child{padding-bottom:28px}#report .next{gap:36px}.bars .slot{height:150px}#report h1,#ready h1{font-size:40px}}
+@media (max-width:560px){.wrap{padding:0 18px}.bars{gap:4px}.bars .lab{font-size:0;min-height:0;padding:0}#report .q,#report .pair>div,#report .fixes>div{padding-inline:18px}#report .q{gap:14px}#report pre{margin-inline:18px}#report .mark{font-size:30px}}
+@media (prefers-reduced-motion:reduce){.bars .bar{animation:none}}
+@media (max-width:760px){#call{height:auto;min-height:100vh}.tiles{grid-template-columns:1fr;grid-auto-rows:42vh}}
+</style>
+</head>
+<body>
+
+<section id="ready"><div class="wrap">
+  <div>
+    <h1>Practise a real interview in 10 minutes</h1>
+    <p class="lead">Alex asks you 7 questions by voice. Answer out loud, as you would in a real call.</p>
+    <ul class="rules">
+      <li>Click <b>I'm done</b> after each answer. If you stop talking for 8 seconds, he moves on.</li>
+      <li>Say "Can you repeat the question?" if you missed it.</li>
+      <li>You get no hints until the end. Then you get a full report.</li>
+    </ul>
+    <button class="go" id="start">Join the interview</button>
+    <p id="error" role="alert" hidden></p>
+    <small>Your browser sends your voice to Google (Chrome) or Microsoft (Edge) to turn it into text, and the text goes to Claude. Alex is a stock video with a computer voice. Your camera video stays on this computer and is not recorded.</small>
+  </div>
+  <div id="past" hidden><h2>Past interviews</h2><ol></ol></div>
+</div></section>
+
+<section id="call" hidden>
+  <header><b>Technical interview</b><span id="progress"></span><span id="timer">10:00</span></header>
+  <div class="tiles">
+    <div class="tile" id="aiTile">
+      <canvas id="face" width="1280" height="720" role="img" aria-label="Alex, the interviewer"></canvas>
+      <pre id="code" hidden></pre>
+      <div class="name">Alex, Interviewer</div>
+    </div>
+    <div class="tile" id="meTile">
+      <div id="noCam">Camera is off</div>
+      <video id="cam" autoplay muted playsinline></video>
+      <div class="name">You <span id="meter" aria-hidden="true"><i></i></span></div>
+    </div>
+  </div>
+  <footer>
+    <span id="status" aria-live="polite"></span>
+    <div class="btns"><button id="repeat" disabled>Repeat question</button><button id="type" disabled>Type instead</button><button class="primary" id="done" disabled>I'm done</button><button class="danger" id="end">End interview</button></div>
+    <div id="typeBox" hidden><textarea id="text" aria-label="Type your answer" placeholder="Type your answer, then click I'm done"></textarea></div>
+  </footer>
+</section>
+
+<section id="wait" hidden><div><h1 id="waitTitle">Writing your report</h1><p id="waitText"></p><button id="retry" hidden>Try again</button></div></section>
+<main id="report" hidden></main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const TOTAL = 600, SILENCE = 8000, NO_START = 30000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const post = async (url, body = {}) => {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Something went wrong.");
+  return data;
+};
+const show = (id) => ["ready", "call", "wait", "report"].forEach((s) => ($(s).hidden = s !== id));
+const status = (text, warn) => { if ($("status").textContent !== text) $("status").textContent = text; $("status").classList.toggle("warn", !!warn); };
+
+let plan, turns = [], endsAt, stream, ended = false, micLevel = 0, clock, current, sessionId;
+let finishAnswer = null; // set while the candidate is answering
+
+/* ---------- face of the interviewer ---------- */
+// One stock clip (Mixkit 10457): a talking part, and a quiet part that plays slowly back and forth while he listens.
+const face = (() => {
+  const TALK = [0.2, 6.2], QUIET = [9.2, 9.95], FADE = 260;
+  const cv = $("face"), g = cv.getContext("2d"), old = document.createElement("canvas");
+  old.width = cv.width; old.height = cv.height;
+  const video = document.createElement("video");
+  video.muted = true; video.playsInline = true;
+  let quiet = [], talking = false, fadeAt = 0, ready = false;
+  const seek = (t) => new Promise((ok) => { video.onseeked = ok; video.currentTime = t; });
+  const crossfade = () => { old.getContext("2d").drawImage(cv, 0, 0); fadeAt = performance.now(); };
+  const load = (async () => {
+    const blob = await (await fetch("/interviewer.mp4")).blob();
+    await new Promise((ok, no) => { video.onloadeddata = ok; video.onerror = no; video.src = URL.createObjectURL(blob); });
+    for (let t = QUIET[0]; t < QUIET[1]; t += 0.04) {
+      await seek(t);
+      while (video.readyState < 2) await sleep(20); // the frame can arrive a moment after the seek
+      const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height;
+      c.getContext("2d").drawImage(video, 0, 0, c.width, c.height); quiet.push(c);
+    }
+    await seek(TALK[0]); ready = true; requestAnimationFrame(draw);
+  })();
+  function draw(now) {
+    g.globalAlpha = 1;
+    if (talking) {
+      if (video.currentTime >= TALK[1]) { crossfade(); video.currentTime = TALK[0]; }
+      g.drawImage(video, 0, 0, cv.width, cv.height);
+    } else {
+      const last = quiet.length - 1, p = (1 - Math.cos(now / 1300)) / 2 * last, i = Math.floor(p); // smooth back and forth
+      g.drawImage(quiet[i], 0, 0, cv.width, cv.height);
+      if (i < last) { g.globalAlpha = p - i; g.drawImage(quiet[i + 1], 0, 0, cv.width, cv.height); }
+    }
+    const f = 1 - (now - fadeAt) / FADE;
+    if (f > 0) { g.globalAlpha = Math.min(1, f); g.drawImage(old, 0, 0); }
+    requestAnimationFrame(draw);
+  }
+  return {
+    load,
+    talk(on) {
+      if (!ready || on === talking) return;
+      crossfade(); talking = on;
+      if (on) { video.currentTime = TALK[0] + Math.random() * 3; video.play().catch(() => {}); } else video.pause();
+    },
+  };
+})();
+
+/* ---------- voice of the interviewer ---------- */
+let voice;
+function chooseVoice() {
+  const v = speechSynthesis.getVoices();
+  const by = (re, lang) => v.find((x) => re.test(x.name) && x.lang.replace("_", "-").startsWith(lang));
+  voice = by(/Prabhat/i, "en-IN") || by(/Andrew|Brian/i, "en-US") || by(/Ravi/i, "en-IN") || by(/UK English Male/i, "en-GB") || by(/David|Mark|Guy|Andrew/i, "en") || v.find((x) => x.lang.startsWith("en")) || null;
+}
+if ("speechSynthesis" in window) { chooseVoice(); speechSynthesis.onvoiceschanged = chooseVoice; }
+
+let speaking = null;
+function speak(text) {
+  speaking?.();
+  return new Promise((resolve) => {
+    let guard;
+    const finish = () => { clearTimeout(guard); face.talk(false); $("aiTile").classList.remove("live"); speaking = null; resolve(); };
+    speaking = () => { window.speechSynthesis?.cancel(); finish(); };
+    if (!window.speechSynthesis) { status(text); guard = setTimeout(finish, 3000); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang || "en-IN"; u.rate = 0.98;
+    u.onstart = () => { $("aiTile").classList.add("live"); face.talk(true); };
+    u.onend = u.onerror = finish;
+    guard = setTimeout(() => speaking?.(), 5000 + text.length * 110); // Chrome sometimes never reports the end
+    speechSynthesis.speak(u);
+  });
+}
+
+/* ---------- listening to the candidate ---------- */
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let speechBroken = Recognition ? "" : "This browser can't turn speech into text. Please use Microsoft Edge or Chrome, or type your answer.";
+function openTyping() { $("typeBox").hidden = false; $("text").focus(); }
+
+function listen() {
+  return new Promise((resolve) => {
+    let finals = "", interim = "", active = true, closing = false, rec;
+    let started = Date.now(), lastHeard = 0, lastWords = 0, sound = 0, restarts = 0, missed = false;
+    $("text").value = ""; $("typeBox").hidden = !speechBroken;
+    $("meTile").classList.add("live");
+    for (const b of ["done", "repeat", "type"]) $(b).disabled = false;
+
+    const close = () => {
+      if (!active) return;
+      active = false; clearInterval(tick); finishAnswer = null;
+      $("meTile").classList.remove("live");
+      const typed = $("text").value.trim();
+      $("typeBox").hidden = true;
+      const text = [(finals + " " + interim).replace(/\s+/g, " ").trim(), typed].filter(Boolean).join(" ");
+      resolve({ text, missed: !text && missed });
+    };
+    finishAnswer = () => {
+      if (closing) return;
+      closing = true;
+      for (const b of ["done", "repeat", "type"]) $(b).disabled = true;
+      try { rec?.stop(); } catch {}
+      setTimeout(close, speechBroken ? 0 : 1200); // wait for the last words
+    };
+    finishAnswer.restart = () => { started = Date.now(); if (lastHeard) lastHeard = Date.now(); };
+
+    const startRec = () => {
+      if (speechBroken || !active || closing) return;
+      rec = new Recognition();
+      rec.lang = "en-IN"; rec.continuous = true; rec.interimResults = true;
+      rec.onresult = (e) => {
+        if (!active || finishAnswer?.paused) return;
+        interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) finals += " " + e.results[i][0].transcript; else interim += e.results[i][0].transcript;
+        }
+        lastHeard = lastWords = Date.now(); sound = restarts = 0;
+        const said = finals.trim();
+        if (said.split(/\s+/).length <= 14 && /\b(can|could|would|please|sorry|pardon)\b/i.test(said) && /\b(repeat|say)\b.{0,12}\bquestion\b|\brepeat (that|it|again)\b|\bsay (that|it) again\b/i.test(said)) { finals = ""; interim = ""; lastHeard = lastWords = 0; $("repeat").click(); }
+      };
+      rec.onerror = (e) => {
+        const why = { "not-allowed": "The microphone is blocked. Allow it in the browser, or type your answer.", "service-not-allowed": "Speech-to-text is blocked. Type your answer.", "audio-capture": "No microphone was found. Type your answer.", network: "Speech-to-text needs the internet. Type your answer." }[e.error];
+        if (why && active) { speechBroken = why; openTyping(); }
+      };
+      rec.onend = () => {
+        if (closing) return close();
+        if (interim) { finals += " " + interim; interim = ""; }
+        setTimeout(startRec, 200); // Chrome stops by itself after a while
+      };
+      try { rec.start(); } catch { setTimeout(startRec, 500); }
+    };
+    startRec();
+
+    const tick = setInterval(() => {
+      if (closing || finishAnswer?.paused) return;
+      const now = Date.now();
+      if (now >= endsAt) { status("Time is up."); return finishAnswer(); }
+      if (!$("typeBox").hidden) return status(speechBroken || "Type your answer, then click I'm done.", !!speechBroken);
+      // The microphone hears a voice but no words arrive: speech-to-text is stuck, so start it again.
+      if (micLevel > .16) sound += 200;
+      if (sound >= 2500 && now - Math.max(started, lastWords) > 5000 && restarts < 3) {
+        missed = true; sound = 0; restarts++; started = now;
+        if (lastHeard) lastHeard = lastWords = now;
+        try { rec?.abort(); } catch {}
+      }
+      if (lastHeard && micLevel > .16 && now - lastWords < 6000) lastHeard = now; // sound counts briefly, so a fan can't hold the question open
+      const left = lastHeard ? SILENCE - (now - lastHeard) : NO_START - (now - started);
+      if (left <= 0) return finishAnswer();
+      if (left < 4000) status(`Moving on in ${Math.ceil(left / 1000)}. Keep talking to stay on this question.`, true);
+      else if (restarts) status("I hear your voice but not the words. Please say that again, or click Type instead.", true);
+      else status(lastHeard ? `I heard: "${(finals + " " + interim).trim().split(/\s+/).slice(-8).join(" ")}"` : "Your turn. Take a breath, then answer.");
+    }, 200);
+  });
+}
+
+/* ---------- camera and microphone level ---------- */
+async function startMedia() {
+  const audio = { echoCancellation: true, noiseSuppression: true };
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio }); }
+  catch { try { stream = await navigator.mediaDevices.getUserMedia({ audio }); } catch { return false; } }
+  if (stream.getVideoTracks().length) { $("cam").srcObject = stream; $("noCam").hidden = true; }
+  const ctx = new AudioContext(), an = ctx.createAnalyser(), buf = new Uint8Array(an.fftSize);
+  ctx.createMediaStreamSource(stream).connect(an);
+  const loop = setInterval(() => {
+    if (!stream) { clearInterval(loop); ctx.close(); return; }
+    an.getByteTimeDomainData(buf);
+    micLevel = Math.min(1, Math.sqrt(buf.reduce((s, x) => s + ((x - 128) / 128) ** 2, 0) / buf.length) * 6);
+    $("meter").firstElementChild.style.width = micLevel * 100 + "%";
+  }, 80);
+  return true;
+}
+function stopMedia() { stream?.getTracks().forEach((t) => t.stop()); stream = null; }
+
+/* ---------- interview ---------- */
+const acks = ["Okay, thank you.", "Alright.", "Okay, noted.", "Thank you. Let me move ahead."];
+const left = () => Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+function drawClock() { const s = left(); $("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; $("timer").classList.toggle("low", s <= 60); }
+
+async function getNext() {
+  const r = await post("/api/next", { plan, turns, secondsLeft: left() });
+  return r;
+}
+
+async function run() {
+  let nextQ = getNext(); nextQ.catch(() => {});
+  status("Alex is speaking.");
+  await speak("Hello Sahil, I'm Alex. Thanks for joining. We have about ten minutes, and I will ask you seven questions. Let's begin.");
+  while (!ended) {
+    status("Alex is thinking of the next question.");
+    let q;
+    try { q = await nextQ; }
+    catch (e) {
+      if (ended) return;
+      status(`Claude did not answer (${e.message}). Trying again.`, true);
+      await sleep(2500);
+      try { q = await getNext(); } catch (e2) { if (!ended) finish(`The interview stopped early: ${e2.message}`); return; }
+    }
+    if (ended) return;
+    if (q.action === "end") break;
+    current = q;
+    $("progress").textContent = `Question ${q.slot + 1} of ${plan.length}${q.kind === "followup" ? ", follow-up" : ""}`;
+    $("code").hidden = !q.code; $("code").textContent = q.code;
+    status("Alex is speaking.");
+    await speak(q.question);
+    if (ended) return;
+    let heard = await listen();
+    if (heard.missed && !ended && left() > 45) {
+      status("Alex is speaking.");
+      await speak("Sorry, I could not hear your answer. Could you please say it once more?");
+      if (!ended) heard = await listen();
+    }
+    const answer = heard.text;
+    turns.push({ ...q, action: undefined, answer, missed: heard.missed });
+    if (ended) return;
+    $("code").hidden = true;
+    nextQ = getNext(); nextQ.catch(() => {});
+    if (left() > 30) await speak(answer ? acks[turns.length % acks.length] : "No problem. Let's move on.");
+  }
+  if (ended) return;
+  status("Alex is speaking.");
+  await speak("That's all from my side. Thank you for your time, Sahil. Your report is being prepared.");
+  finish();
+}
+
+async function finish(note = "") {
+  if ($("call").hidden) return; // already finished
+  ended = true; clearInterval(clock); speaking?.(); stopMedia();
+  if (!turns.length) { $("error").textContent = note || "The interview ended before any answer, so there is no report."; $("error").hidden = false; $("start").disabled = false; return show("ready"); }
+  show("wait"); makeReport(note);
+}
+async function makeReport(note = "") {
+  $("retry").hidden = true;
+  $("waitTitle").textContent = "Writing your report";
+  $("waitText").textContent = `${note ? note + " " : ""}Claude is checking each answer. This can take a minute or two.`;
+  try { drawReport({ turns, ...(await post("/api/report", { id: sessionId, turns })) }); }
+  catch (e) { $("waitTitle").textContent = "The report didn't finish"; $("waitText").textContent = `${e.message} Your answers are still here, so you can try again.`; $("retry").hidden = false; }
+}
+
+/* ---------- report ---------- */
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function list(items, cls) { const u = el("ul", null, cls); u.append(...items.map((i) => el("li", i))); return u; }
+function box(tag, cls, ...kids) { const n = el(tag, null, cls); n.append(...kids.filter(Boolean)); return n; }
+const SHORT = { "Introduction and project": "Project", "JavaScript theory": "JavaScript", "JavaScript output": "Code output", "Node.js and Express": "Node.js" };
+const level = (n) => (n == null ? "" : n < 4 ? "low" : n < 7 ? "mid" : "high");
+
+function drawReport({ turns, report: r, markdown, file }) {
+  const m = $("report"); m.replaceChildren();
+  const item = (i) => r.items.find((x) => x.n === i + 1) || {};
+  const name = (t) => (SHORT[t.area] || t.area) + (t.kind === "followup" ? " follow-up" : "");
+
+  const copy = el("button", "Copy report", "quiet");
+  copy.onclick = async () => { await navigator.clipboard.writeText(markdown); copy.textContent = "Copied"; setTimeout(() => (copy.textContent = "Copy report"), 2000); };
+  const again = el("button", "New interview"); again.onclick = () => location.reload();
+
+  const cards = turns.map((t, i) => {
+    const it = item(i), score = box("div", "mark " + level(it.score), it.score == null ? "–" : String(it.score), el("i", " / 10"));
+    const words = t.answer || (t.missed ? "The app could not hear this answer, so it has no score." : "You did not answer this question.");
+    const yours = box("div", "", el("h4", "Your exact words"), el("p", words));
+    const fixes = (it.right || it.wrong?.length) && box("div", "fixes",
+      it.right && box("div", "", el("h4", "What was right"), el("p", it.right, "good")),
+      it.wrong?.length && box("div", "", el("h4", "What to improve"), list(it.wrong, "wrong")));
+    const hook = it.remember && box("p", "hook", "Remember: ", el("span", it.remember));
+    const say = box("div", "say", el("h4", "Say this instead"), el("p", it.better || ""), hook);
+    const a = box("article", "", box("div", "q", box("div", "", el("small", `Question ${i + 1}, ${name(t)}`), el("h3", t.question)), score), t.code && el("pre", t.code), box("div", "pair", yours, say), fixes);
+    a.tabIndex = -1;
+    return a;
+  });
+
+  const bars = box("ol", "bars", ...turns.map((t, i) => {
+    const n = item(i).score, bar = el("span", null, "bar");
+    bar.style.height = `calc((100% - 44px) * ${(n || 0) / 10})`; bar.style.animationDelay = i * 50 + "ms";
+    const b = box("button", "", box("span", "slot", el("span", n == null ? "–" : String(n), "num"), bar), el("span", name(t), "lab"));
+    b.setAttribute("aria-label", `Question ${i + 1}, ${name(t)}: ${n ?? "no"} out of 10. Go to this question.`);
+    b.onclick = () => {
+      cards.forEach((c) => c.classList.remove("hit")); cards[i].classList.add("hit");
+      cards[i].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); cards[i].focus({ preventScroll: true });
+    };
+    return box("li", "", b);
+  }));
+
+  m.append(box("div", "hero", box("div", "wrap", box("div", "", el("h1", `You scored ${r.overall} out of 10`), el("p", r.summary), box("div", "btns", again, copy)), bars)));
+  const practise = box("ol", "", ...(r.practise || []).map((p, i) => box("li", "", el("span", String(i + 1)), box("div", "", el("b", p.topic), p.action))));
+  m.append(box("div", "wrap next", box("section", "", el("h2", "Practise these next"), practise), r.strengths?.length && box("section", "", el("h2", "What went well"), list(r.strengths))));
+  m.append(box("div", "wrap", el("h2", "Your answers"), ...cards, file && el("p", `Saved in ${file}`, "saved")));
+  show("report"); scrollTo(0, 0);
+}
+
+async function drawPast() {
+  const { reports } = await post("/api/reports");
+  if (!reports.length) return;
+  $("past").querySelector("ol").replaceChildren(...reports.map((x) => {
+    const when = new Date(x.date.replace(/T(\d+)-(\d+)-(\d+)$/, "T$1:$2:$3"));
+    const b = box("button", "", box("div", "", when.toLocaleString("en-IN", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }), el("span", `${x.turns.length} ${x.turns.length === 1 ? "answer" : "answers"}`)), el("b", `${x.report.overall} / 10`));
+    b.onclick = () => drawReport(x);
+    return box("li", "", b);
+  }));
+  $("past").hidden = false;
+}
+drawPast().catch(() => {}); // the interview works without the list
+
+/* ---------- buttons ---------- */
+$("start").onclick = async () => {
+  $("start").disabled = true; $("error").hidden = true;
+  try {
+    await face.load.catch(() => {}); // without the video the interview still works
+    const media = await startMedia();
+    if (!media) speechBroken ||= "The microphone and camera are blocked. Allow them in the browser, or type your answers.";
+    plan = (await post("/api/plan")).plan;
+  } catch (e) { stopMedia(); $("error").textContent = `Could not start: ${e.message}`; $("error").hidden = false; $("start").disabled = false; return; }
+  turns = []; ended = false; sessionId = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19).replaceAll(":", "-");
+  endsAt = Date.now() + TOTAL * 1000;
+  show("call"); drawClock(); clock = setInterval(drawClock, 500);
+  run();
+};
+$("done").onclick = () => finishAnswer?.();
+$("type").onclick = openTyping;
+$("repeat").onclick = async () => {
+  const f = finishAnswer; if (!f || f.paused) return;
+  f.paused = true; status("Alex is speaking."); // ignore his own voice
+  await speak(current.question); await sleep(400);
+  f.paused = false; f.restart();
+};
+$("end").onclick = async () => {
+  if (ended) return;
+  $("end").disabled = true; ended = true;
+  if (finishAnswer) { finishAnswer(); await sleep(1500); }
+  finish(); $("end").disabled = false;
+};
+$("retry").onclick = () => makeReport();
+addEventListener("beforeunload", (e) => { if (!$("call").hidden) e.preventDefault(); });
+</script>
+</body>
+</html>
