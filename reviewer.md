@@ -8,6 +8,7 @@ Rules
 - If an answer is "(NOT HEARD: technical problem)", the candidate did speak but the app failed. Set "score" to null and "wrong" to [], do not criticise it, leave it out of "overall" and "practise", and still give "better".
 - "said": one short sentence on what the candidate said. "right": what was correct, or "" if nothing. "wrong": each real mistake or missing point.
 - "better": an answer the candidate could speak in 4 or 5 short sentences: what it is, one example, and when to use it and when not to use it if that fits the question. Do not invent facts about the candidate's projects beyond the resume. For things they may not have done, use "I would".
+- If the question has code, "better" must give the correct output and explain the logic step by step in simple words, in the order the code runs. Up to 7 short sentences here.
 - "remember": a memory hook under 12 words.
 - "summary": 2 or 3 sentences to the candidate as "you", covering content and how clearly they answered.
 - "practise": the 3 weakest topics, each with one concrete thing to do.

@@ -17,7 +17,8 @@ The screenshots use made-up interviews.
 - Shows code on the screen for output questions
 - Listens to spoken answers, or lets you type instead
 - Report with a score, what was right, what to improve and a better answer for each question
-- Avoids repeating questions from your last five interviews
+- Claude chooses the subjects and writes new questions every time, and checks your past interviews to avoid repeats
+- Explains the logic step by step for code questions in the report
 - Keeps past reports as Markdown and JSON
 
 ## Tech stack
@@ -37,7 +38,7 @@ To practise other subjects, edit `TOPICS` in `server.mjs`.
 
 ## How it works
 
-1. `/api/plan` picks one random focus from each of the seven topics.
+1. `/api/plan` picks a few random ideas for each of the seven topics. Claude can go beyond them.
 2. The browser reads each question aloud and turns your answer into text.
 3. `/api/next` sends the resume and the interview so far to Claude, which asks the next question or a follow-up.
 4. `/api/report` asks Claude to review every answer, then saves the report in `reports/`.

@@ -14,18 +14,19 @@ const npmClaude = path.join(process.env.APPDATA || "", "npm/node_modules/@anthro
 const CLAUDE = process.env.CLAUDE_PATH || (existsSync(npmClaude) ? npmClaude : "claude");
 const MAX_FOLLOWUPS = 2;
 
+// Only ideas that show the range. Claude chooses the subject and writes a new question every time.
 const TOPICS = {
   "Introduction and project": ["introduce yourself and your current work", "explain your main project and your part in it", "explain another project and how its parts connect", "a difficult live issue you fixed", "how you designed role-based access for different users"],
-  "JavaScript theory": ["var, let and const", "closures", "hoisting", "this keyword and arrow functions", "== vs ===", "map, filter and reduce", "shallow vs deep copy", "prototypes", "promises and async/await", "event bubbling and delegation", "debounce vs throttle"],
-  "JavaScript output": ["var or let in a loop with setTimeout", "promise, setTimeout and console.log order", "hoisting", "closures and counters", "this in a method and an arrow function", "object references and copying", "type coercion", "array methods"],
-  "React": ["virtual DOM", "keys in lists", "useEffect, dependencies and cleanup", "useMemo vs useCallback", "useRef vs useState", "what causes re-renders", "state batching", "custom hooks vs higher-order components", "Redux Toolkit and RTK Query", "protected routes by role", "a practical slow page with a large table", "a practical search box that calls an API", "race conditions in API calls", "TypeScript with React props"],
-  "Node.js and Express": ["event loop", "blocking vs non-blocking", "streams for big files", "cluster vs worker threads", "middleware", "error handling", "JWT login flow and refresh tokens", "role-based access in an API", "REST design and status codes", "input validation and API security", "a practical slow API", "CORS"],
-  "MongoDB": ["embedding vs referencing", "indexes", "aggregation pipeline", "populate vs lookup", "pagination on a big collection", "transactions", "schema design for online orders", "MongoDB vs PostgreSQL"],
+  "JavaScript theory": ["var, let and const", "closures", "hoisting", "this keyword and arrow functions", "== vs ===", "map, filter and reduce", "shallow vs deep copy", "prototypes", "promises and async/await", "event bubbling and delegation", "debounce vs throttle", "variable shadowing and scope chaining", "microtasks vs macrotasks", "setTimeout vs setInterval", "currying and higher-order functions", "Promise.all vs allSettled vs race vs any", "callbacks, callback hell and promises", "call, apply and bind", "spread and rest operators and destructuring", "reduce and its parameters", "coding, explain the approach aloud: check a palindrome or an anagram", "coding, explain the approach aloud: reverse each word in a sentence", "coding, explain the approach aloud: count characters in a string", "coding, explain the approach aloud: remove duplicates and find the second highest number", "coding, explain the approach aloud: flatten a nested array to a given depth", "coding, explain the approach aloud: sort an array without the built-in sort", "coding, explain the approach aloud: find pairs that match a target sum", "coding, explain the approach aloud: prime numbers or the Fibonacci series", "coding, explain the approach aloud: merge two arrays of objects by id", "coding, explain the approach aloud: remove duplicate objects by name", "coding, explain the approach aloud: get all values from a nested object", "coding, explain the approach aloud: find all Mondays in a year"],
+  "JavaScript output": ["var or let in a loop with setTimeout", "promise, setTimeout and console.log order", "hoisting", "closures and counters", "this in a method and an arrow function", "object references and copying", "type coercion", "array methods", "variable shadowing", "loose equality quirks such as 10 == [10]", "currying", "call, apply and bind", "spread, rest and destructuring", "Promise.all when one promise fails"],
+  "React": ["virtual DOM", "keys in lists", "useEffect, dependencies and cleanup", "useMemo vs useCallback", "useRef vs useState", "what causes re-renders", "state batching", "custom hooks vs higher-order components", "Redux Toolkit and RTK Query", "protected routes by role", "a practical slow page with a large table", "a practical search box that calls an API", "race conditions in API calls", "TypeScript with React props", "React.memo and avoiding re-renders", "adding and removing event listeners in useEffect", "useReducer vs useState", "refs and forwardRef", "props drilling and how to avoid it", "passing data from child to parent", "reconciliation", "error boundaries", "code splitting with React.lazy and Suspense", "React Query and server data", "one-way data flow", "supporting multiple themes", "a practical debounced input", "a practical counter from 0 to 25 with cleanup", "a practical searchable user list from an API"],
+  "Node.js and Express": ["event loop", "blocking vs non-blocking", "streams for big files", "cluster vs worker threads", "middleware", "error handling", "JWT login flow and refresh tokens", "role-based access in an API", "REST design and status codes", "input validation and API security", "a practical slow API", "CORS", "libuv and non-blocking I/O", "child processes and fork", "a practical role-based access middleware that checks path and read or write permission", "Axios interceptors", "WebSockets vs webhooks", "message queues and Kafka basics", "git merge vs rebase vs squash"],
+  "MongoDB": ["embedding vs referencing", "indexes", "aggregation pipeline", "populate vs lookup", "pagination on a big collection", "transactions", "schema design for online orders", "MongoDB vs PostgreSQL", "PostgreSQL question, not MongoDB: SQL joins", "PostgreSQL question, not MongoDB: a SQL self-join to find employees who are managers", "what an ORM is and when to use one"],
   "AWS": ["deploying a Node app on EC2", "what S3 is and why not store files on the server", "presigned URLs for uploads", "security groups", "keeping a Node app running with PM2 and Nginx", "IAM roles vs access keys", "Lambda with SNS for notifications"],
 };
 
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
-const makePlan = () => Object.entries(TOPICS).map(([area, list]) => ({ area, focus: pick(list) }));
+const sample = (list, n) => list.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
+const makePlan = () => Object.entries(TOPICS).map(([area, list]) => ({ area, ideas: sample(list, 4) }));
 
 function askClaude(promptFile, input, { model, timeout }) {
   return new Promise((resolve, reject) => {
@@ -58,11 +59,11 @@ async function withRetry(fn) {
   try { return await fn(); } catch { return fn(); }
 }
 
-async function recentQuestions() {
+async function askedBefore(area) {
   try {
-    const files = (await fs.readdir(REPORTS)).filter((f) => f.endsWith(".json")).sort().slice(-5);
+    const files = (await fs.readdir(REPORTS)).filter((f) => f.endsWith(".json")).sort().slice(-40);
     const all = await Promise.all(files.map(async (f) => JSON.parse(await fs.readFile(path.join(REPORTS, f), "utf8"))));
-    return all.flatMap((r) => r.turns.map((t) => t.question));
+    return all.flatMap((r) => r.turns.filter((t) => t.area === area).map((t) => t.question + (t.code ? ` [code: ${t.code}]` : ""))).slice(-40);
   } catch { return []; }
 }
 
@@ -78,12 +79,12 @@ async function next({ plan, turns, secondsLeft }) {
   if (!canNext && !canFollow) return { action: "end" };
 
   const resume = await fs.readFile(path.join(DIR, "resume.md"), "utf8");
-  const avoid = await recentQuestions();
+  const avoid = canNext ? await askedBefore(plan[slot].area) : [];
   const prompt = [
     `Resume:\n${resume}`,
     turns.length ? `Interview so far:\n${transcript(turns)}` : "The interview is just starting. The greeting was already said.",
-    avoid.length ? `Asked in earlier interviews, so ask something different or from a new angle:\n- ${avoid.join("\n- ")}` : "",
-    canNext ? `Next topic: ${plan[slot].area}. Focus: ${plan[slot].focus}.` : `There is no next topic. If no follow-up is needed, reply {"action":"end","say":"","code":""}.`,
+    avoid.length ? `Already asked in earlier interviews. The next question must be on a different subject from all of these, not the same thing in new words:\n- ${avoid.join("\n- ")}` : "",
+    canNext ? `Next topic: ${plan[slot].area}. Choose the exact subject yourself and write a new question. Ideas that show the range, you may go beyond them: ${plan[slot].ideas.join("; ")}.${plan[slot].area === "JavaScript output" ? " Show new code, and ask what it prints and the logic behind it, step by step." : ""}` : `There is no next topic. If no follow-up is needed, reply {"action":"end","say":"","code":""}.`,
     canFollow ? "A follow-up is allowed." : `A follow-up is NOT allowed. Use "next".`,
   ].filter(Boolean).join("\n\n");
 
